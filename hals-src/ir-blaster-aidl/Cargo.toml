@@ -1,0 +1,18 @@
+[package]
+name = "android-hardware-ir-service"
+version = "1.0.0"
+edition = "2021"
+
+[[bin]]
+name = "android.hardware.ir-service.example"
+path = "src/main.rs"
+
+[dependencies]
+rsbinder = "0.5"
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

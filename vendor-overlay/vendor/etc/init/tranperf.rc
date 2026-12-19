@@ -1,0 +1,41 @@
+# Universal MT6891 (CK8nB) & MT6893 (CK8n) Performance, Thermal & Idle Tuning
+# Works on AOSP, GSI, ColorOS, XOS, HyperOS, and Stock-based ROMs
+
+on property:wlan.driver.status=ok
+    write /proc/net/wlan/dbgLevel "0xff:0x00"
+
+on property:sys.boot_completed=1
+    write /proc/sys/vm/swappiness 60
+    write /proc/sys/vm/vfs_cache_pressure 60
+
+    # Natural SchedUtil rate limits (no forced clocks or frequency floors)
+    write /sys/devices/system/cpu/cpufreq/policy0/sugov_ext/up_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy0/sugov_ext/down_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy4/sugov_ext/up_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy4/sugov_ext/down_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy7/sugov_ext/up_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpufreq/policy7/sugov_ext/down_rate_limit_us 1000
+
+    # Background cgroup containment (foreground & top-app uncapped)
+    write /dev/cpuset/background/cpus 0-3
+    write /dev/cpuset/system-background/cpus 0-3
+    write /dev/cpuset/restricted/cpus 0-3
+    write /dev/cpuset/foreground/cpus 0-6
+    write /dev/cpuset/top-app/cpus 0-7
+    write /dev/cpuctl/background/cpu.uclamp.max 25
+    write /dev/cpuctl/system-background/cpu.uclamp.max 40
+    write /dev/cpuctl/dex2oat/cpu.uclamp.max 50
+    write /dev/cpuctl/top-app/cpu.uclamp.max max
+
+    # Silence heavy MTK vendor dump/logging daemons
+    setprop persist.vendor.aee.log.status 0
+    setprop persist.vendor.aeev.log.status 0
+    setprop persist.vendor.mdlog.need_dump 0
+    stop emdlogger
+
+    # Keep hardware thermal protection ON and load balanced thermal policy 03
+    write /proc/ppm/policy_status "8 1"
+    exec_background - root root -- /vendor/bin/thermal_manager /vendor/etc/.tp/.thermal_policy_03
+
+    # Fix Mali-G77 350 MHz fstb<->ged_kpi GPU frequency deadlock (natural GPU DVFS)
+    write /sys/module/ged/parameters/is_GED_KPI_enabled 0

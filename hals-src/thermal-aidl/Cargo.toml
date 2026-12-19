@@ -1,0 +1,17 @@
+[package]
+name = "android-hardware-thermal-service-ck8n"
+version = "2.0.0"
+edition = "2021"
+
+[[bin]]
+name = "android.hardware.thermal-service.ck8n"
+path = "src/main.rs"
+
+[dependencies]
+rsbinder = "0.6"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
